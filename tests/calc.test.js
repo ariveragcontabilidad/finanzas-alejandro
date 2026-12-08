@@ -156,8 +156,9 @@ import { estadoPlan, fondoAhorro, gastosVariosQuincena, QUINCENAS } from '../src
 
 test('diciembre alcanza; enero dice cuánto falta', () => {
   const qs = estadoPlan({ deudas: [], movimientos: [] });
-  assert.deepEqual(qs.map((q) => q.faltante), [0, 0, 0, 1806.92, 5784.62]);
-  assert.equal(redondear(QUINCENAS.slice(2).reduce((s, q) => s + q.disponible, 0)), 10412.9);
+  assert.deepEqual(qs.map((q) => q.faltante), [0, 0, 0, 269.62, 653.06]);
+  assert.equal(redondear(QUINCENAS[0].disponible + QUINCENAS[1].disponible), 16462.9);
+  assert.equal(redondear(QUINCENAS.slice(2).reduce((s, q) => s + q.disponible, 0)), 14912.9);
 });
 
 test('el plan se palomea con los pagos registrados, en orden por deuda', () => {
@@ -170,10 +171,11 @@ test('el plan se palomea con los pagos registrados, en orden por deuda', () => {
   const [q1] = estadoPlan({ deudas, movimientos });
   assert.deepEqual(q1.pagos.map((p) => [p.nombre, p.cubierto, p.pagado]), [
     ['Mercado Libre', true, 1261.84],
+    ['TDC BBVA ORO', false, 0],
+    ['TDC BRADESCAR', true, 700],
     ['Préstamo DiDi', false, 0],
     ['Préstamo BBVA personal', false, 0],
     ['Préstamo Creditea', false, 0],
-    ['TDC BRADESCAR', false, 1000],
     ['Fondo de emergencia', false, 0],
   ]);
   assert.equal(q1.completa, false);
@@ -200,5 +202,5 @@ test('tope de gastos varios por quincena (sin contar pagos fijos)', () => {
 test('la agenda recuerda el plan un día antes y el mismo día', () => {
   const datos = { deudas: [{ id: 1, nombre: 'Mercado Libre', activa: false }], fijos: [], clientes: [], movimientos: [] };
   const a = agenda(datos, '2026-12-08', 8).filter((x) => x.etiqueta.startsWith('plan-'));
-  assert.deepEqual(a.map((x) => `${x.fecha} ${x.titulo}`), ['2026-12-14 Mañana toca el plan: $8,390.66', '2026-12-15 Plan de pagos de hoy: $8,390.66']);
+  assert.deepEqual(a.map((x) => `${x.fecha} ${x.titulo}`), ['2026-12-14 Mañana toca el plan: $8,389.70', '2026-12-15 Plan de pagos de hoy: $8,389.70']);
 });

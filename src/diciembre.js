@@ -10,14 +10,16 @@ export const NOTA_DICIEMBRE = 'Saldos de diciembre (hoja del 8 dic)';
 export const DEUDAS_DIC = [
   { nombre: 'TDC NU', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 28, diaCorte: 18, saldoInicial: 4943.46, minimo: 765, pagoSinIntereses: 4943.46 },
   { nombre: 'TDC PLATA', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 6, diaCorte: 7, saldoInicial: 7649.25, minimo: 400, pagoSinIntereses: 7649.25 },
-  // La hoja dice "0/01/2027"; se deja el día 4, como en octubre, hasta que Alejandro confirme.
+  // Alejandro confirmó el 8 dic: vence el 4 de enero.
   { nombre: 'TDC KLAR', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 4, diaCorte: 25, saldoInicial: 4631.77, minimo: 700, pagoSinIntereses: 4631.77 },
   { nombre: 'TDC KONFIO', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 28, diaCorte: 18, saldoInicial: 0, minimo: 0, pagoSinIntereses: 0 },
   { nombre: 'TDC INVEX', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 28, diaCorte: 5, saldoInicial: 6813.22, minimo: 495, pagoSinIntereses: 6813.22 },
-  { nombre: 'TDC BRADESCAR', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 14, diaCorte: 20, saldoInicial: 3972.62, minimo: 0, pagoSinIntereses: 3972.62 },
-  { nombre: 'TDC BBVA ORO', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 28, diaCorte: 26, saldoInicial: 41296.7, minimo: 2849.04, pagoSinIntereses: 41296.7 },
+  { nombre: 'TDC BRADESCAR', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 14, diaCorte: 20, saldoInicial: 3972.62, minimo: 700, pagoSinIntereses: 3972.62 },
+  // BBVA Oro corta el 26 y se paga 15 días después (Alejandro, 8 dic): el día 11.
+  { nombre: 'TDC BBVA ORO', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 11, diaCorte: 26, saldoInicial: 41296.7, minimo: 2849.04, pagoSinIntereses: 41296.7 },
   { nombre: 'TDC BBVA AZUL', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 2, diaCorte: 12, saldoInicial: 11848.85, minimo: 998.21, pagoSinIntereses: 11848.85 },
   { nombre: 'Préstamo BBVA personal', tipo: 'prestamo', frecuencia: 'quincenal', diaPago: 15, saldoInicial: 26585.58, minimo: 1800, pagoSinIntereses: 1800 },
+  // Stori se paga con los $2,000 semanales que también cubren la semana de Nina (Alejandro, 8 dic).
   { nombre: 'TDC STORI', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 2, diaCorte: 27, saldoInicial: 1925.66, minimo: 0, pagoSinIntereses: 1925.66 },
   { nombre: 'TDC DIDI', tipo: 'tarjeta', frecuencia: 'mensual', diaPago: 18, diaCorte: 3, saldoInicial: 3451.66, minimo: 500, pagoSinIntereses: 3451.66 },
   { nombre: 'Préstamo DiDi', tipo: 'prestamo', frecuencia: 'mensual', diaPago: 15, saldoInicial: 4414.09, minimo: 548.82, pagoSinIntereses: 548.82 },
@@ -37,3 +39,13 @@ export const PAGADO_DIC = [
   { fijo: 'Gasolina', monto: 1000 },
 ];
 export const RECIBIDO_DIC = [{ cliente: 'Sueldos y salarios', monto: 4000 }];
+
+// Correcciones del 8 de diciembre para quien ya abrió la app con la hoja: solo estos campos.
+export const AJUSTE_DIC = {
+  clave: 'ajuste-dic-2026-12-08',
+  deudas: {
+    'TDC BRADESCAR': { minimo: 700 },
+    'TDC BBVA ORO': { diaPago: 11, diaCorte: 26 },
+    'TDC KONFIO': { activa: false },
+  },
+};

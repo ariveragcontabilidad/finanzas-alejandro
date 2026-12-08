@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { CLIENTES, DEUDAS, FECHA_IMPORTADO, FECHA_SALDOS, FIJOS, NOTA_IMPORTADO, NOTAS_ANTERIORES } from './seed.js';
 import { FONDO } from './plan.js';
-import { DEUDAS_DIC, FECHA_SALDOS_DIC, NOTA_DICIEMBRE, PAGADO_DIC, RECIBIDO_DIC } from './diciembre.js';
+import { AJUSTE_DIC, DEUDAS_DIC, FECHA_SALDOS_DIC, NOTA_DICIEMBRE, PAGADO_DIC, RECIBIDO_DIC } from './diciembre.js';
 import { CLIENTES_NUEVOS, DEUDAS_LIQUIDADAS, MOVIMIENTOS_SEPTIEMBRE, NOTA_SEPTIEMBRE } from './septiembre.js';
 
 // Los datos viven en el celular (IndexedDB). En una etapa siguiente se sincronizan con Supabase.
@@ -111,10 +111,21 @@ export async function crearFondo() {
   await db.fijos.add({ nombre: FONDO, monto: 500, categoria: 'Ahorro', frecuencia: 'quincenal', dia: 15, activo: true });
 }
 
+// Aplica una sola vez las correcciones que Alejandro confirmó después de cargar la hoja.
+export async function aplicarAjusteDiciembre() {
+  if (typeof localStorage !== 'undefined' && localStorage.getItem(AJUSTE_DIC.clave)) return;
+  for (const [nombre, valores] of Object.entries(AJUSTE_DIC.deudas)) {
+    const d = await db.deudas.where('nombre').equals(nombre).first();
+    if (d) await db.deudas.update(d.id, valores);
+  }
+  if (typeof localStorage !== 'undefined') localStorage.setItem(AJUSTE_DIC.clave, '1');
+}
+
 export async function iniciar() {
   await aplicarEsquemaOctubre();
   await cargarSeptiembre();
   await aplicarDiciembre();
+  await aplicarAjusteDiciembre();
   await crearFondo();
 }
 

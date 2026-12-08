@@ -7,74 +7,75 @@ import { enRango, redondear, sumarDias } from './calc.js';
 export const PLAN_INICIO = '2026-12-08';
 export const FONDO = 'Fondo de emergencia';
 export const META_FONDO = 5000;
-// Deuda de 178,181.70 al 1 de diciembre menos lo que va a capital en el plan (sin contar intereses nuevos).
-export const META = { fecha: '2027-01-31', deuda: 145000 };
+// Deuda de 178,181.70 al 1 de diciembre menos lo que va a deudas en el plan (sin contar intereses nuevos).
+export const META = { fecha: '2027-01-31', deuda: 148000 };
 export const TOPE_GASTOS_VARIOS = 1500; // por quincena
 
-const ahorro = { fijo: FONDO, monto: 500, nota: 'después de cubrir los mínimos' };
+const ahorro = (monto = 500) => ({ fijo: FONDO, monto, nota: 'después de cubrir los mínimos' });
 
 export const QUINCENAS = [
   {
     fecha: '2026-12-15',
-    disponible: 8390.66,
+    disponible: 8389.7,
     pagos: [
       { deuda: 'Mercado Libre', monto: 1261.84, nota: 'liquidar, vence 11 dic' },
+      { deuda: 'TDC BBVA ORO', monto: 2849.04, nota: 'mínimo, vence 11 dic' },
+      { deuda: 'TDC BRADESCAR', monto: 700, nota: 'mínimo, vence 14 dic' },
       { deuda: 'Préstamo DiDi', monto: 548.82, nota: 'vence 15 dic' },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
       { deuda: 'Préstamo Creditea', monto: 980 },
-      { deuda: 'TDC BRADESCAR', monto: 3300, nota: 'abono fuerte, vence 14 dic' },
-      ahorro,
+      ahorro(250),
     ],
   },
   {
     fecha: '2026-12-30',
-    disponible: 9572.24,
+    disponible: 8073.2,
+    nota: 'Rodolfo $3,000 este mes',
     pagos: [
       { deuda: 'TDC DIDI', monto: 500, nota: 'vence 18 dic' },
       { deuda: 'Préstamo Klar', monto: 1590.09, nota: 'vence 26 dic' },
-      { deuda: 'TDC BBVA ORO', monto: 2849.04, nota: 'mínimo, vence 28 dic' },
       { deuda: 'TDC NU', monto: 765, nota: 'mínimo, vence 28 dic' },
       { deuda: 'TDC INVEX', monto: 495, nota: 'mínimo, vence 28 dic' },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
       { deuda: 'Préstamo Creditea', monto: 980 },
-      ahorro,
+      { deuda: 'TDC BRADESCAR', monto: 1443.11, nota: 'abono extra para que baje antes' },
+      ahorro(),
     ],
   },
   {
     fecha: '2027-01-02',
-    disponible: 4023.87,
-    nota: 'Sale del aguinaldo o del primer cobro de enero',
+    disponible: 2098.21,
+    nota: 'Sale del aguinaldo ($4,500); el resto se guarda para enero',
     pagos: [
-      { deuda: 'TDC STORI', monto: 1925.66, nota: 'liquidar' },
-      { deuda: 'TDC BBVA AZUL', monto: 998.21, nota: 'mínimo' },
-      { deuda: 'TDC KLAR', monto: 700, nota: 'mínimo, confirmar fecha' },
+      { deuda: 'TDC BBVA AZUL', monto: 998.21, nota: 'mínimo, vence 2 ene' },
+      { deuda: 'TDC KLAR', monto: 700, nota: 'mínimo, vence 4 ene' },
       { deuda: 'TDC PLATA', monto: 400, nota: 'mínimo, vence 6 ene' },
     ],
   },
   {
     fecha: '2027-01-15',
-    disponible: 3194.52,
-    nota: 'Enero trae 5 viernes de Nina y Xavi',
+    disponible: 7608.24,
+    nota: 'Incluye los $2,401.79 que sobran del aguinaldo. Enero trae 5 viernes de Nina y Xavi',
     pagos: [
+      { deuda: 'TDC BBVA ORO', monto: 2849.04, nota: 'mínimo, vence 11 ene' },
+      { deuda: 'TDC BRADESCAR', monto: 700, nota: 'mínimo, vence 14 ene' },
       { deuda: 'Préstamo DiDi', monto: 548.82 },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
       { deuda: 'Préstamo Creditea', monto: 980 },
-      { deuda: 'TDC BRADESCAR', monto: 672.62, nota: 'liquidar' },
       { deuda: 'TDC DIDI', monto: 500, nota: 'vence 18 ene' },
-      ahorro,
+      ahorro(),
     ],
   },
   {
     fecha: '2027-01-30',
-    disponible: 3194.51,
+    disponible: 5206.45,
     pagos: [
       { deuda: 'Préstamo Klar', monto: 1590.09 },
-      { deuda: 'TDC BBVA ORO', monto: 2849.04, nota: 'mínimo' },
       { deuda: 'TDC NU', monto: 765, nota: 'mínimo' },
       { deuda: 'TDC INVEX', monto: 495, nota: 'mínimo' },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
-      { deuda: 'Préstamo Creditea', monto: 980 },
-      ahorro,
+      { deuda: 'Préstamo Creditea', monto: 709.42, nota: 'último pago, queda liquidado' },
+      ahorro(),
     ],
   },
 ];
@@ -84,12 +85,13 @@ export const REGLAS = [
   'Cero compras con tarjeta: Plata, NU, Klar y Stori subieron desde octubre. Corta o guarda las tarjetas.',
   'Gastos varios: máximo $1,500 por quincena (antes eran $3,000; con tus ingresos no alcanza para más).',
   'Aparta $500 cada quincena al fondo de emergencia hasta juntar $5,000, solo después de cubrir los mínimos.',
-  'Todo ingreso extra (aguinaldo, comisiones del tío, cobros atrasados) cubre primero el faltante de enero y luego va a DIDI y NU.',
+  'El aguinaldo ($4,500) paga AZUL, Klar y Plata a principios de enero; lo que sobre ($2,400) se guarda para la quincena del 15.',
+  'Todo ingreso extra (comisiones del tío, cobros atrasados) va primero a Bradescar, luego a DIDI y luego a NU.',
   'Esta semana: llama a Banco Azteca para un convenio por los $30,000 y pregunta a BUAP cuándo vencen los $10,320.',
   'Cobra a todos tus clientes la primera semana del mes: tu plan depende de los $35,000 que esperas de ellos.',
 ];
 
-export const SUPUESTOS = 'Ingresos de $51,000 al mes (sueldo $16,000 y clientes $35,000, sin comisiones del tío), pagos fijos de $32,287 al mes ($36,087 en enero por los 5 viernes), Rodolfo $1,500 al mes y gastos varios $1,500 por quincena.';
+export const SUPUESTOS = 'Ingresos de $51,000 al mes (sueldo $16,000 y clientes $35,000, sin comisiones del tío) más aguinaldo de $4,500; pagos fijos de $32,287 al mes ($36,087 en enero por los 5 viernes); Rodolfo $3,000 en diciembre y $1,500 en enero; gastos varios $1,500 por quincena. Stori se paga con los $2,000 semanales de Nina.';
 
 // Estado de cada pago del plan según lo que registraste: cuenta lo pagado a esa deuda (o al fondo) desde la quincena
 // anterior hasta 5 días después de la fecha. Si en la misma quincena hay dos pagos a lo mismo, se cubren en orden.
