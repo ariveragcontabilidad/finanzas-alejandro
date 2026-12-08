@@ -1,4 +1,5 @@
 name: Publicar en GitHub Pages
+# Prueba, compila la app (carpeta dist) y la publica con GitHub Actions.
 on:
   push:
     branches: [main]
