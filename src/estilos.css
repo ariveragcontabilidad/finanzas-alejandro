@@ -12,6 +12,8 @@
   --vencido: #b91c1c;
   --sombra: 0 1px 2px rgb(0 0 0 / 6%), 0 1px 8px rgb(0 0 0 / 4%);
   --sobre-marca: #ffffff;
+  --serie-1: #257de0;
+  --serie-2: #f47230;
   color-scheme: light;
 }
 
@@ -30,6 +32,8 @@
     --vencido: #f87171;
     --sombra: none;
     --sobre-marca: #0f141b;
+    --serie-1: #338ced;
+    --serie-2: #e76624;
     color-scheme: dark;
   }
 }
@@ -47,6 +51,8 @@
     --vencido: #f87171;
     --sombra: none;
     --sobre-marca: #0f141b;
+    --serie-1: #338ced;
+    --serie-2: #e76624;
     color-scheme: dark;
 }
 
@@ -211,3 +217,31 @@ button.mic.activo { background: var(--vencido); }
 .entendido.incompleto { border-left-color: var(--parcial); }
 .agregar.voz, button.mic { display: flex; align-items: center; justify-content: center; }
 .aviso-faltante { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--vencido) 12%, transparent); color: var(--vencido); font-size: 13px; }
+
+/* Tablero */
+.consejos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.consejos li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; padding: 10px; border-radius: 10px; background: var(--fondo); }
+.consejos p { margin: 2px 0 0; font-size: 14px; }
+.icono-consejo { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--borde); color: var(--texto); }
+.consejos .urgente .icono-consejo { background: var(--vencido); color: var(--sobre-marca); }
+.consejos .alerta .icono-consejo { background: var(--parcial); color: var(--sobre-marca); }
+.consejos .bien .icono-consejo { background: var(--ok); color: var(--sobre-marca); }
+.consejos .urgente { box-shadow: inset 3px 0 0 var(--vencido); }
+.barras { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.barras li { cursor: pointer; }
+.barras .cifra { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barras .cifra small { color: var(--suave); margin-left: 4px; }
+.pista { height: 8px; margin-top: 4px; }
+.barras .barra-dato { height: 8px; border-radius: 0 4px 4px 0; background: var(--marca); min-width: 2px; }
+.barras li.activa .barra-dato { filter: brightness(0.85); }
+.barras .total-barras { border-top: 1px solid var(--borde); padding-top: 8px; cursor: default; }
+.leyenda { display: flex; gap: 16px; font-size: 13px; color: var(--suave); margin-bottom: 8px; }
+.muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.muestra.entro, .meses .barra-dato.entro { background: var(--serie-1); }
+.muestra.salio, .meses .barra-dato.salio { background: var(--serie-2); }
+.meses { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.meses th { text-align: left; font-weight: 500; font-size: 13px; color: var(--suave); width: 36px; text-transform: capitalize; }
+.meses td { padding: 5px 0; }
+.meses .graf { display: flex; flex-direction: column; gap: 2px; padding-right: 8px; }
+.meses .barra-dato { height: 7px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.meses .dif { text-align: right; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; width: 96px; }

@@ -12,11 +12,13 @@ import Ingresos from './pantallas/Ingresos.jsx';
 import Ajustes from './pantallas/Ajustes.jsx';
 import Registrar from './pantallas/Registrar.jsx';
 import Plan from './pantallas/Plan.jsx';
+import Tablero from './pantallas/Tablero.jsx';
 import { IconoMic } from './comunes.jsx';
 
 const PESTANAS = [
   { id: 'inicio', nombre: 'Inicio', icono: '⌂' },
-  { id: 'movimientos', nombre: 'Movimientos', icono: '≡' },
+  { id: 'tablero', nombre: 'Tablero', icono: '▤' },
+  { id: 'movimientos', nombre: 'Movs.', icono: '≡' },
   { id: 'plan', nombre: 'Plan', icono: '✓' },
   { id: 'deudas', nombre: 'Tarjetas', icono: '▭' },
   { id: 'fijos', nombre: 'Fijos', icono: '↻' },
@@ -56,7 +58,7 @@ export default function App() {
 
   const registrar = (inicial = {}) => setFormulario(inicial);
   const props = { datos, mes, setMes, registrar, fechaHoy: hoy() };
-  const titulo = ajustes ? 'Ajustes' : PESTANAS.find((p) => p.id === pestana).nombre;
+  const titulo = ajustes ? 'Ajustes' : pestana === 'movimientos' ? 'Movimientos' : PESTANAS.find((p) => p.id === pestana).nombre;
 
   return (
     <div className="app">
@@ -73,6 +75,7 @@ export default function App() {
         ) : (
           <>
             {pestana === 'inicio' && <Inicio {...props} irA={setPestana} />}
+            {pestana === 'tablero' && <Tablero {...props} />}
             {pestana === 'movimientos' && <Movimientos {...props} />}
             {pestana === 'plan' && <Plan {...props} />}
             {pestana === 'deudas' && <Deudas {...props} />}
