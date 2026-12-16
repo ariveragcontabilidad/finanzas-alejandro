@@ -51,6 +51,7 @@ export function numerosEnCifras(texto) {
   return ` ${salida.join(' ')} `
     .replace(/(\d)[,\s](\d{3})(?!\d)/g, '$1$2') // 1,265 o 1 265 → 1265
     .replace(/(\d+) (?:pesos )?con (\d{1,2}) (?:centavos )?/g, '$1.$2 ')
+    .replace(/ (\d{3,}) (\d{2}) /g, ' $1.$2 ') // "854 50" (dictado de pesos y centavos) → 854.50
     .replace(/\$\s?/g, ' ')
     .replace(/ pesos /g, ' ');
 }

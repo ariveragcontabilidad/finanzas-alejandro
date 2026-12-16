@@ -156,9 +156,7 @@ import { estadoPlan, fondoAhorro, gastosVariosQuincena, QUINCENAS } from '../src
 
 test('diciembre alcanza; enero dice cuánto falta', () => {
   const qs = estadoPlan({ deudas: [], movimientos: [] });
-  assert.deepEqual(qs.map((q) => q.faltante), [0, 0, 0, 269.62, 653.06]);
-  assert.equal(redondear(QUINCENAS[0].disponible + QUINCENAS[1].disponible), 16462.9);
-  assert.equal(redondear(QUINCENAS.slice(2).reduce((s, q) => s + q.disponible, 0)), 14912.9);
+  assert.deepEqual(qs.map((q) => q.faltante), [0, 0, 0, 1629.12, 693.06]);
 });
 
 test('el plan se palomea con los pagos registrados, en orden por deuda', () => {

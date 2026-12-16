@@ -7,12 +7,14 @@ import { enRango, redondear, sumarDias } from './calc.js';
 export const PLAN_INICIO = '2026-12-08';
 export const FONDO = 'Fondo de emergencia';
 export const META_FONDO = 5000;
-// Deuda de 178,181.70 al 1 de diciembre menos lo que va a deudas en el plan (sin contar intereses nuevos).
-export const META = { fecha: '2027-01-31', deuda: 148000 };
+// Deuda al 15 dic (respaldo de la app): 167,603.94, menos lo que va a deudas hasta el 30 de enero (sin intereses nuevos).
+export const META = { fecha: '2027-01-31', deuda: 150000 };
 export const TOPE_GASTOS_VARIOS = 1500; // por quincena
 
 const ahorro = (monto = 500) => ({ fijo: FONDO, monto, nota: 'después de cubrir los mínimos' });
 
+// Actualizado el 15 dic con el respaldo de la app: varios pagos de la segunda quincena ya se hicieron por adelantado.
+// "desde" adelanta el inicio de una quincena para que cuenten esos pagos.
 export const QUINCENAS = [
   {
     fecha: '2026-12-15',
@@ -29,33 +31,33 @@ export const QUINCENAS = [
   },
   {
     fecha: '2026-12-30',
-    disponible: 8073.2,
-    nota: 'Rodolfo $3,000 este mes',
+    desde: '2026-12-15',
+    disponible: 6835.09,
+    nota: 'DIDI, Klar, INVEX y Creditea ya pagados por adelantado. Sale de los $26,050 por cobrar y el aguinaldo',
     pagos: [
-      { deuda: 'TDC DIDI', monto: 500, nota: 'vence 18 dic' },
+      { deuda: 'TDC DIDI', monto: 700, nota: 'vence 18 dic' },
       { deuda: 'Préstamo Klar', monto: 1590.09, nota: 'vence 26 dic' },
-      { deuda: 'TDC NU', monto: 765, nota: 'mínimo, vence 28 dic' },
-      { deuda: 'TDC INVEX', monto: 495, nota: 'mínimo, vence 28 dic' },
-      { deuda: 'Préstamo BBVA personal', monto: 1800 },
+      { deuda: 'TDC INVEX', monto: 500, nota: 'vence 28 dic' },
       { deuda: 'Préstamo Creditea', monto: 980 },
-      { deuda: 'TDC BRADESCAR', monto: 1443.11, nota: 'abono extra para que baje antes' },
+      { deuda: 'TDC NU', monto: 765, nota: 'mínimo, vence 28 dic' },
+      { deuda: 'Préstamo BBVA personal', monto: 1800, nota: 'vence 30 dic' },
       ahorro(),
     ],
   },
   {
     fecha: '2027-01-02',
-    disponible: 2098.21,
-    nota: 'Sale del aguinaldo ($4,500); el resto se guarda para enero',
+    disponible: 2059.61,
+    nota: 'Del aguinaldo. Sobran unos $1,040: guárdalos para el 15 de enero, no los gastes',
     pagos: [
-      { deuda: 'TDC BBVA AZUL', monto: 998.21, nota: 'mínimo, vence 2 ene' },
+      { deuda: 'TDC BBVA AZUL', monto: 959.61, nota: 'mínimo, vence 2 ene' },
       { deuda: 'TDC KLAR', monto: 700, nota: 'mínimo, vence 4 ene' },
       { deuda: 'TDC PLATA', monto: 400, nota: 'mínimo, vence 6 ene' },
     ],
   },
   {
     fecha: '2027-01-15',
-    disponible: 7608.24,
-    nota: 'Incluye los $2,401.79 que sobran del aguinaldo. Enero trae 5 viernes de Nina y Xavi',
+    disponible: 6248.74,
+    nota: 'Incluye los $1,042 guardados de diciembre. Enero trae 5 viernes de Nina y Xavi',
     pagos: [
       { deuda: 'TDC BBVA ORO', monto: 2849.04, nota: 'mínimo, vence 11 ene' },
       { deuda: 'TDC BRADESCAR', monto: 700, nota: 'mínimo, vence 14 ene' },
@@ -70,11 +72,11 @@ export const QUINCENAS = [
     fecha: '2027-01-30',
     disponible: 5206.45,
     pagos: [
-      { deuda: 'Préstamo Klar', monto: 1590.09 },
+      { deuda: 'Préstamo Klar', monto: 1590.09, nota: 'vence 26 ene' },
       { deuda: 'TDC NU', monto: 765, nota: 'mínimo' },
       { deuda: 'TDC INVEX', monto: 495, nota: 'mínimo' },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
-      { deuda: 'Préstamo Creditea', monto: 709.42, nota: 'último pago, queda liquidado' },
+      { deuda: 'Préstamo Creditea', monto: 749.42, nota: 'último pago, queda liquidado' },
       ahorro(),
     ],
   },
@@ -82,16 +84,16 @@ export const QUINCENAS = [
 
 export const REGLAS = [
   'Primero préstamos y mínimos, siempre a tiempo: un atraso cuesta moratorios y buró, y eso es peor que cualquier otra cosa.',
-  'Cero compras con tarjeta: Plata, NU, Klar y Stori subieron desde octubre. Corta o guarda las tarjetas.',
+  'Cero compras con tarjeta: el 10 de diciembre hubo una comida de $550 con DIDI. Si no hay efectivo, no se compra.',
   'Gastos varios: máximo $1,500 por quincena (antes eran $3,000; con tus ingresos no alcanza para más).',
   'Aparta $500 cada quincena al fondo de emergencia hasta juntar $5,000, solo después de cubrir los mínimos.',
-  'El aguinaldo ($4,500) paga AZUL, Klar y Plata a principios de enero; lo que sobre ($2,400) se guarda para la quincena del 15.',
+  'El aguinaldo ($4,500) cierra diciembre y paga AZUL, Klar y Plata a principios de enero; lo que sobre se guarda para el 15 de enero.',
   'Todo ingreso extra (comisiones del tío, cobros atrasados) va primero a Bradescar, luego a DIDI y luego a NU.',
   'Esta semana: llama a Banco Azteca para un convenio por los $30,000 y pregunta a BUAP cuándo vencen los $10,320.',
   'Cobra a todos tus clientes la primera semana del mes: tu plan depende de los $35,000 que esperas de ellos.',
 ];
 
-export const SUPUESTOS = 'Ingresos de $51,000 al mes (sueldo $16,000 y clientes $35,000, sin comisiones del tío) más aguinaldo de $4,500; pagos fijos de $32,287 al mes ($36,087 en enero por los 5 viernes); Rodolfo $3,000 en diciembre y $1,500 en enero; gastos varios $1,500 por quincena. Stori se paga con los $2,000 semanales de Nina.';
+export const SUPUESTOS = 'Al 15 dic: faltan por cobrar $26,050 de lo esperado en diciembre (sueldo $8,000 y clientes $18,050) más aguinaldo de $4,500; faltan $22,883 de pagos fijos de diciembre (incluye Rodolfo $3,000). Enero: ingresos de $51,000 sin comisiones variables, fijos de $36,087 (5 viernes), Rodolfo $1,500 y gastos varios $1,500 por quincena. Stori se paga con los $2,000 semanales de Nina.';
 
 // Estado de cada pago del plan según lo que registraste: cuenta lo pagado a esa deuda (o al fondo) desde la quincena
 // anterior hasta 5 días después de la fecha. Si en la misma quincena hay dos pagos a lo mismo, se cubren en orden.
@@ -99,7 +101,7 @@ export function estadoPlan({ deudas, fijos = [], movimientos }) {
   const idDeuda = new Map(deudas.map((d) => [d.nombre, d.id]));
   const idFijo = new Map(fijos.map((f) => [f.nombre, f.id]));
   return QUINCENAS.map((q, i) => {
-    const desde = i === 0 ? PLAN_INICIO : sumarDias(QUINCENAS[i - 1].fecha, 6);
+    const desde = q.desde || (i === 0 ? PLAN_INICIO : sumarDias(QUINCENAS[i - 1].fecha, 6));
     const hasta = sumarDias(q.fecha, 5);
     const disponiblePor = new Map();
     const pagos = q.pagos.map((p) => {

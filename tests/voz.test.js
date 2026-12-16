@@ -16,6 +16,8 @@ test('números dichos con palabras', () => {
   assert.equal(numerosEnCifras(normalizar('mil quinientos')).trim(), '1500');
   assert.equal(numerosEnCifras(normalizar('cuatrocientos ochenta y cinco pesos')).trim(), '485');
   assert.equal(numerosEnCifras(normalizar('583 con 17')).trim(), '583.17');
+  assert.equal(numerosEnCifras(normalizar('gastos medicamentos mamá 854 50')).trim(), 'gastos medicamentos mama 854.50');
+  assert.equal(numerosEnCifras(normalizar('1383 80')).trim(), '1383.80');
   assert.equal(numerosEnCifras(normalizar('$1,265.50')).trim(), '1265.50');
   assert.equal(numerosEnCifras(normalizar('un café de cincuenta')).trim(), 'un cafe de 50');
 });
