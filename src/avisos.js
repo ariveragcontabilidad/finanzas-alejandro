@@ -85,7 +85,8 @@ export function agenda(datos, fechaHoy, dias = 60) {
     if (!pendientes.length) continue;
     const total = redondear(pendientes.reduce((s, p) => s + p.monto - p.pagado, 0));
     const lista = pendientes.map((p) => `${p.nombre} ${pesos(p.monto - p.pagado)}`).join(', ');
-    const extra = q.faltante > 0 ? ` Ojo: faltan ${pesos(q.faltante)} que deben salir de ingresos extra.` : '';
+    const fijos = q.fijosFalta > 0 ? ` Además, pagos fijos por ${pesos(q.fijosFalta)}.` : '';
+    const extra = fijos + (q.faltante > 0 ? ` Ojo: faltan ${pesos(q.faltante)} que deben salir de ingresos extra.` : '');
     agregar(sumarDias(q.fecha, -1), `plan-${q.fecha}-antes`, `Mañana toca el plan: ${pesos(total)}`, `${lista}.${extra}`);
     agregar(q.fecha, `plan-${q.fecha}-hoy`, `Plan de pagos de hoy: ${pesos(total)}`, `${lista}.${extra}`);
   }

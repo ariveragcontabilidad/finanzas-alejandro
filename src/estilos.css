@@ -245,3 +245,6 @@ button.mic.activo { background: var(--vencido); }
 .meses .graf { display: flex; flex-direction: column; gap: 2px; padding-right: 8px; }
 .meses .barra-dato { height: 7px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .meses .dif { text-align: right; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; width: 96px; }
+.fijos-plan { margin-top: 10px; border-top: 1px dashed var(--borde); padding-top: 10px; }
+.fijos-plan > .enlace { width: 100%; font-size: 14px; min-height: 36px; }
+.adelanto { color: var(--ok); }

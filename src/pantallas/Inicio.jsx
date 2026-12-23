@@ -84,8 +84,8 @@ export default function Inicio({ datos, mes, setMes, registrar, fechaHoy, irA })
       {siguiente && (
         <button className="tarjeta plan-siguiente" onClick={() => irA('plan')}>
           <span>Plan de pagos · {fechaCorta(siguiente.fecha)}</span>
-          <strong>{pesos(siguiente.planeado - siguiente.pagado)} por pagar</strong>
-          <small>{siguiente.pagos.filter((p) => !p.cubierto).map((p) => p.nombre).join(', ')}</small>
+          <strong>{pesos(siguiente.planeado - siguiente.pagado + siguiente.fijosFalta)} por pagar</strong>
+          <small>{[...siguiente.pagos.filter((p) => !p.cubierto).map((p) => p.nombre), ...(siguiente.fijosFalta > 0 ? ['pagos fijos'] : [])].join(', ')}</small>
         </button>
       )}
 

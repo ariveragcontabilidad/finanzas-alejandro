@@ -1,6 +1,40 @@
+import { useState } from 'react';
 import { estadoDeuda, fechaCorta, pesos, redondear } from '../calc.js';
 import { Avance } from '../comunes.jsx';
 import { estadoPlan, fondoAhorro, gastosVariosQuincena, META, REGLAS, SUPUESTOS } from '../plan.js';
+
+// Pagos fijos de la quincena: se palomean solos al registrarlos. Solo la quincena que sigue se muestra abierta.
+function FijosQuincena({ q, registrar, abrir }) {
+  const [abierto, setAbierto] = useState(abrir && q.fijosFalta > 0);
+  return (
+    <div className="fijos-plan">
+      <button className="enlace fila" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+        <strong>Pagos fijos</strong>
+        <span className={q.fijosFalta > 0 ? '' : 'positivo'}>
+          {q.fijosFalta > 0 ? `faltan ${pesos(q.fijosFalta)} de ${pesos(q.fijosTotal)}` : `✓ ${pesos(q.fijosTotal)} pagados`} {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto && (
+        <ul className="pagos-plan">
+          {q.fijos.map((f) => (
+            <li key={`${f.fijoId}-${f.fecha}`} className={f.cubierto ? 'cubierto' : ''}>
+              <span className="marca" aria-hidden="true">{f.cubierto ? '✓' : '○'}</span>
+              <span className="concepto">
+                {f.nombre}
+                <small> · {fechaCorta(f.fecha)}</small>
+                {!f.cubierto && f.pagado > 0 && <small className="parcial-texto"> · llevas {pesos(f.pagado)}</small>}
+              </span>
+              <strong>{pesos(f.monto)}</strong>
+              {!f.cubierto && (
+                <button className="chico" onClick={() => registrar({ tipo: 'gasto', fijoId: f.fijoId, categoria: f.categoria, monto: f.falta })}>Pagar</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function Plan({ datos, registrar, fechaHoy }) {
   const quincenas = estadoPlan(datos);
@@ -47,7 +81,7 @@ export default function Plan({ datos, registrar, fechaHoy }) {
               {q.completa ? 'Hecho' : q === actual ? 'Sigue' : q.fecha < fechaHoy ? 'Pendiente' : 'Próxima'}
             </span>
           </div>
-          <small>Disponible {pesos(q.disponible)} · pagado {pesos(q.pagado)} de {pesos(q.planeado)}{q.nota ? ` · ${q.nota}` : ''}</small>
+          <small>Para deudas y ahorro: disponible {pesos(q.disponible)} · pagado {pesos(q.pagado)} de {pesos(q.planeado)}{q.nota ? ` · ${q.nota}` : ''}</small>
           {q.faltante > 0 && <p className="aviso-faltante">Faltan {pesos(q.faltante)}: deben salir del aguinaldo, comisiones del tío o cobros extra. Si no llegan, paga primero los préstamos y después los mínimos de tarjeta.</p>}
           <ul className="pagos-plan">
             {q.pagos.map((p, i) => (
@@ -56,6 +90,8 @@ export default function Plan({ datos, registrar, fechaHoy }) {
                 <span className="concepto">
                   {p.fijo ? `Ahorro · ${p.fijo}` : p.deuda}
                   {p.nota && <small> · {p.nota}</small>}
+                  {p.adelantado && <small className="adelanto"> · cubierto con un adelanto</small>}
+                  {!p.cubierto && p.pagado > 0 && <small className="parcial-texto"> · llevas {pesos(p.pagado)}</small>}
                 </span>
                 <strong>{pesos(p.monto)}</strong>
                 {!p.cubierto && (
@@ -68,6 +104,7 @@ export default function Plan({ datos, registrar, fechaHoy }) {
               </li>
             ))}
           </ul>
+          {q.fijos.length > 0 && <FijosQuincena q={q} registrar={registrar} abrir={q === actual} />}
         </section>
       ))}
 

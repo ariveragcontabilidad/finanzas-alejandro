@@ -202,3 +202,27 @@ test('la agenda recuerda el plan un día antes y el mismo día', () => {
   const a = agenda(datos, '2026-12-08', 8).filter((x) => x.etiqueta.startsWith('plan-'));
   assert.deepEqual(a.map((x) => `${x.fecha} ${x.titulo}`), ['2026-12-14 Mañana toca el plan: $8,389.70', '2026-12-15 Plan de pagos de hoy: $8,389.70']);
 });
+
+test('un adelanto cubre la siguiente quincena de la misma deuda', () => {
+  const deudas = [{ id: 13, nombre: 'Préstamo Creditea' }];
+  const movimientos = [
+    { tipo: 'pago_deuda', deudaId: 13, fecha: '2026-12-09', monto: 980 },
+    { tipo: 'pago_deuda', deudaId: 13, fecha: '2026-12-09', monto: 980 },
+  ];
+  const qs = estadoPlan({ deudas, movimientos });
+  const creditea = (q) => q.pagos.find((p) => p.nombre === 'Préstamo Creditea');
+  assert.equal(creditea(qs[0]).cubierto, true);
+  assert.equal(creditea(qs[1]).cubierto, true);
+  assert.equal(creditea(qs[1]).adelantado, true);
+  assert.equal(creditea(qs[3]).pagado, 0);
+});
+
+test('la quincena trae sus pagos fijos y se palomean al pagarlos', () => {
+  const fijos = [{ id: 1, nombre: 'Semana Nina', monto: 2000, frecuencia: 'semanal', dia: 5, activo: true }, { id: 5, nombre: 'Luz', monto: 3600, frecuencia: 'mensual', dia: 1, activo: true }];
+  const movimientos = ['2026-12-04', '2026-12-11', '2026-12-17'].map((fecha) => ({ tipo: 'gasto', fijoId: 1, fecha, monto: 2000 }));
+  const qs = estadoPlan({ deudas: [], fijos, movimientos });
+  assert.deepEqual(qs[1].fijos.map((f) => [f.nombre, f.fecha, f.cubierto]), [['Semana Nina', '2026-12-18', true], ['Semana Nina', '2026-12-25', false]]);
+  assert.equal(qs[1].fijosFalta, 2000);
+  assert.equal(qs[2].fijos.length, 0);
+  assert.deepEqual(qs[3].fijos.map((f) => f.fecha), ['2027-01-01', '2027-01-01', '2027-01-08', '2027-01-15']);
+});

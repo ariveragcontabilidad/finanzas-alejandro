@@ -2,7 +2,7 @@
 // Orden de prioridad: 1) préstamos y mínimos a tiempo (sin moratorios ni buró), 2) fondo de emergencia pequeño,
 // 3) liquidar las deudas chicas para liberar mínimos, 4) lo que sobre, a la tarjeta más cara (BBVA Oro).
 // Cada quincena dice lo disponible estimado y a qué va cada peso; si no alcanza, lo dice.
-import { enRango, redondear, sumarDias } from './calc.js';
+import { enRango, estadoFijo, mesDe, rangoMes, redondear, sumarDias } from './calc.js';
 
 export const PLAN_INICIO = '2026-12-08';
 export const FONDO = 'Fondo de emergencia';
@@ -95,27 +95,71 @@ export const REGLAS = [
 
 export const SUPUESTOS = 'Al 15 dic: faltan por cobrar $26,050 de lo esperado en diciembre (sueldo $8,000 y clientes $18,050) más aguinaldo de $4,500; faltan $22,883 de pagos fijos de diciembre (incluye Rodolfo $3,000). Enero: ingresos de $51,000 sin comisiones variables, fijos de $36,087 (5 viernes), Rodolfo $1,500 y gastos varios $1,500 por quincena. Stori se paga con los $2,000 semanales de Nina.';
 
-// Estado de cada pago del plan según lo que registraste: cuenta lo pagado a esa deuda (o al fondo) desde la quincena
-// anterior hasta 5 días después de la fecha. Si en la misma quincena hay dos pagos a lo mismo, se cubren en orden.
+// Periodo de pagos fijos de una quincena: 1–15 o 16–fin de mes. Las quincenas intermedias (como la del 2 de enero)
+// solo traen pagos de deudas, porque sus fijos ya están en la quincena del 15.
+function periodoFijos(fecha) {
+  const dia = Number(fecha.slice(8));
+  if (dia !== 15 && dia < 28) return null;
+  return quincenaDe(fecha);
+}
+
+// Pagos fijos (sin el fondo de ahorro, que va en la lista del plan) que caen en el periodo, con lo que falta de cada uno.
+// Se calcula por mes, así un pago adelantado dentro del mes cubre la siguiente semana o el siguiente cobro.
+export function fijosDeQuincena(fijos, movimientos, fecha) {
+  const periodo = periodoFijos(fecha);
+  if (!periodo) return [];
+  const { desde: inicioMes, hasta: finMes } = rangoMes(mesDe(fecha));
+  const lista = [];
+  for (const f of fijos) {
+    if (!f.activo || f.nombre === FONDO) continue;
+    for (const o of estadoFijo(f, movimientos, inicioMes, finMes).ocurrencias) {
+      if (!enRango(o.fecha, periodo.desde, periodo.hasta)) continue;
+      lista.push({ nombre: f.nombre, fijoId: f.id, categoria: f.categoria, fecha: o.fecha, monto: f.monto, pagado: o.cubierto, falta: o.falta, cubierto: o.falta <= 0.5 });
+    }
+  }
+  return lista.sort((x, y) => x.fecha.localeCompare(y.fecha) || x.nombre.localeCompare(y.nombre));
+}
+
+// Estado de cada pago del plan según lo que registraste. Los pagos a cada deuda (o al fondo) se reparten en orden:
+// primero cubren la quincena más antigua que falte; lo que sobra pasa a la siguiente quincena de esa misma deuda,
+// así un adelanto descuenta el plan que sigue. Un pago solo cuenta para quincenas cuya fecha límite (fecha + 5 días)
+// ya incluye el día en que pagaste.
 export function estadoPlan({ deudas, fijos = [], movimientos }) {
   const idDeuda = new Map(deudas.map((d) => [d.nombre, d.id]));
   const idFijo = new Map(fijos.map((f) => [f.nombre, f.id]));
+  const bolsas = new Map(); // clave -> pagos [{ fecha, queda }] en orden de fecha
+  const bolsa = (p) => {
+    const id = p.fijo ? idFijo.get(p.fijo) : idDeuda.get(p.deuda);
+    const clave = `${p.fijo ? 'f' : 'd'}${id}`;
+    if (!bolsas.has(clave)) {
+      const pagos = id == null ? [] : movimientos
+        .filter((m) => m.fecha >= PLAN_INICIO && (p.fijo ? m.fijoId === id : m.tipo === 'pago_deuda' && m.deudaId === id))
+        .sort((x, y) => x.fecha.localeCompare(y.fecha))
+        .map((m) => ({ fecha: m.fecha, queda: m.monto }));
+      bolsas.set(clave, pagos);
+    }
+    return bolsas.get(clave);
+  };
+
   return QUINCENAS.map((q, i) => {
     const desde = q.desde || (i === 0 ? PLAN_INICIO : sumarDias(QUINCENAS[i - 1].fecha, 6));
     const hasta = sumarDias(q.fecha, 5);
-    const disponiblePor = new Map();
     const pagos = q.pagos.map((p) => {
-      const clave = p.fijo ? `f${idFijo.get(p.fijo)}` : `d${idDeuda.get(p.deuda)}`;
-      const id = p.fijo ? idFijo.get(p.fijo) : idDeuda.get(p.deuda);
-      const coincide = (m) => id != null && (p.fijo ? m.fijoId === id : m.tipo === 'pago_deuda' && m.deudaId === id);
-      if (!disponiblePor.has(clave)) {
-        disponiblePor.set(clave, movimientos.filter((m) => coincide(m) && enRango(m.fecha, desde, hasta)).reduce((s, m) => s + m.monto, 0));
+      let falta = p.monto;
+      let adelantado = false;
+      for (const pago of bolsa(p)) {
+        if (falta <= 0.005) break;
+        if (pago.fecha > hasta || pago.queda <= 0.005) continue;
+        const usa = Math.min(pago.queda, falta);
+        pago.queda -= usa;
+        falta -= usa;
+        if (pago.fecha < desde) adelantado = true;
       }
-      const pagado = redondear(Math.min(p.monto, disponiblePor.get(clave)));
-      disponiblePor.set(clave, disponiblePor.get(clave) - pagado);
-      return { ...p, nombre: p.deuda || p.fijo, deudaId: idDeuda.get(p.deuda), fijoId: idFijo.get(p.fijo), pagado, cubierto: pagado >= p.monto - 1 };
+      const pagado = redondear(p.monto - Math.max(0, falta));
+      return { ...p, nombre: p.deuda || p.fijo, deudaId: idDeuda.get(p.deuda), fijoId: idFijo.get(p.fijo), pagado, cubierto: pagado >= p.monto - 1, adelantado: adelantado && pagado > 0 };
     });
     const planeado = redondear(pagos.reduce((s, p) => s + p.monto, 0));
+    const pagosFijos = fijosDeQuincena(fijos, movimientos, q.fecha);
     return {
       ...q,
       desde,
@@ -124,7 +168,10 @@ export function estadoPlan({ deudas, fijos = [], movimientos }) {
       planeado,
       faltante: redondear(Math.max(0, planeado - q.disponible)),
       pagado: redondear(pagos.reduce((s, p) => s + p.pagado, 0)),
-      completa: pagos.every((p) => p.cubierto),
+      fijos: pagosFijos,
+      fijosTotal: redondear(pagosFijos.reduce((s, f) => s + f.monto, 0)),
+      fijosFalta: redondear(pagosFijos.reduce((s, f) => s + f.falta, 0)),
+      completa: pagos.every((p) => p.cubierto) && pagosFijos.every((f) => f.cubierto),
     };
   });
 }
