@@ -76,7 +76,6 @@ export const QUINCENAS = [
       { deuda: 'TDC NU', monto: 765, nota: 'mínimo' },
       { deuda: 'TDC INVEX', monto: 495, nota: 'mínimo' },
       { deuda: 'Préstamo BBVA personal', monto: 1800 },
-      { deuda: 'Préstamo Creditea', monto: 749.42, nota: 'último pago, queda liquidado' },
       ahorro(),
     ],
   },
