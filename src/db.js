@@ -121,11 +121,34 @@ export async function aplicarAjusteDiciembre() {
   if (typeof localStorage !== 'undefined') localStorage.setItem(AJUSTE_DIC.clave, '1');
 }
 
+// Correcciones del 22 de diciembre que pidió Alejandro, aplicadas una sola vez en su celular:
+// la liquidación de Creditea registrada como gasto pasa a pago de deuda, los $2,000 extra a Nina dejan de contar
+// como su semana, y Stori vuelve a tener saldo ($1,925.66 al 22 dic) porque volvió a usar la tarjeta.
+export async function aplicarAjuste22Dic() {
+  const clave = 'ajuste-2026-12-22';
+  if (typeof localStorage !== 'undefined' && localStorage.getItem(clave)) return;
+  await db.transaction('rw', db.movimientos, db.deudas, async () => {
+    const creditea = await db.deudas.where('nombre').equals('Préstamo Creditea').first();
+    const nota = (m) => (m.nota || '').toLowerCase();
+    const liquidacion = await db.movimientos.filter((m) => m.tipo === 'gasto' && m.fecha === '2026-12-22' && m.monto === 749 && nota(m).includes('creditea')).first();
+    if (liquidacion && creditea) {
+      await db.movimientos.update(liquidacion.id, { tipo: 'pago_deuda', categoria: 'Deudas', deudaId: creditea.id, fijoId: undefined, nota: 'Liquidación Creditea' });
+      await db.deudas.update(creditea.id, { activa: false });
+    }
+    const extraNina = await db.movimientos.filter((m) => m.tipo === 'gasto' && m.fecha === '2026-12-22' && m.monto === 2000 && nota(m).includes('extra')).first();
+    if (extraNina) await db.movimientos.update(extraNina.id, { fijoId: undefined, categoria: 'Personas' });
+    const stori = await db.deudas.where('nombre').equals('TDC STORI').first();
+    if (stori) await db.deudas.update(stori.id, { saldoInicial: 1925.66, fechaSaldo: '2026-12-22', pagoSinIntereses: 1925.66, activa: true });
+  });
+  if (typeof localStorage !== 'undefined') localStorage.setItem(clave, '1');
+}
+
 export async function iniciar() {
   await aplicarEsquemaOctubre();
   await cargarSeptiembre();
   await aplicarDiciembre();
   await aplicarAjusteDiciembre();
+  await aplicarAjuste22Dic();
   await crearFondo();
 }
 
